@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a4a2e" id="themeColor">
+<meta name="description" content="گوڵزاری نزاکان — کۆمەڵە دوعا و زیکری هەڵبژاردراو بە عەرەبی و مانای کوردی.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نزاکان">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+
+<title>گوڵزاری نزاکان</title>
+
+<!-- apply saved theme/size before paint (no flash) -->
+<script>
+(function(){try{
+  var t=JSON.parse(localStorage.getItem('gulzar:theme'))||'light';
+  document.documentElement.setAttribute('data-theme',t);
+  var s=JSON.parse(localStorage.getItem('gulzar:size'))||2;
+  var m={1:0.88,2:1,3:1.16,4:1.34};
+  document.documentElement.style.setProperty('--dua-scale',m[s]||1);
+}catch(e){}})();
+</script>
+
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="app-header-inner">
+    <div class="brand" id="brand" role="button" tabindex="0" aria-label="کتێبخانە">
+      <div class="brand-mark"><img src="assets/icons/icon-192.png" alt="گوڵزاری نزاکان"></div>
+      <div class="brand-text">
+        <div class="brand-title">گوڵزاری نزاکان</div>
+        <div class="brand-sub">کۆمەڵە دوعا و زیکر</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnSearch" aria-label="گەڕان" title="گەڕان"></button>
+      <button class="icon-btn" id="btnFav" aria-label="دڵخوازەکان" title="دڵخوازەکان"><span class="badge" id="favBadge" style="display:none"></span></button>
+    </div>
+  </div>
+  <div class="search-wrap" id="searchWrap">
+    <div class="search-inner">
+      <div class="search-box">
+        <span id="searchIcon"></span>
+        <input type="search" id="searchInput" placeholder="گەڕان بەناو هەموو دوعاکاندا…" autocomplete="off" enterkeyhint="search" aria-label="گەڕان">
+        <button class="search-clear" id="searchClear" aria-label="سڕینەوە"></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="container" id="app"></main>
+
+<!-- POSITION INDICATOR -->
+<div class="pos-ind" id="posInd" aria-hidden="true"></div>
+
+<!-- SCROLL TOP -->
+<button class="scroll-top" id="scrollTop" aria-label="گەڕانەوە بۆ سەرەوە"></button>
+
+<!-- FAB (settings) -->
+<button class="fab" id="fab" aria-label="ڕێکخستن" title="ڕێکخستن"></button>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <div class="ib-icon"><img src="assets/icons/icon-192.png" alt=""></div>
+  <div class="ib-text" id="installText"><b>نزاکان دابمەزرێنە</b><span>وەک ئەپ لەسەر مۆبایلەکەت بەکاری بهێنە و بەبێ ئینتەرنێت</span></div>
+  <button class="ib-btn" id="installBtn">دامەزراندن</button>
+  <button class="ib-close" id="installClose" aria-label="داخستن"></button>
+</div>
+
+<!-- BACKDROP + SHEET -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" aria-modal="true">
+  <div class="sheet-grip"></div>
+  <h3 id="sheetTitle">ڕێکخستن</h3>
+
+  <div class="sheet-section">
+    <div class="s-label" id="sizeLabel">قەبارەی فۆنت</div>
+    <div class="size-grid" id="sizeGrid">
+      <button class="size-btn" data-size="1"><span class="ga">أ</span>بچووک</button>
+      <button class="size-btn" data-size="2"><span class="ga">أ</span>ستاندارد</button>
+      <button class="size-btn" data-size="3"><span class="ga">أ</span>گەورە</button>
+      <button class="size-btn" data-size="4"><span class="ga">أ</span>زۆر گەورە</button>
+    </div>
+  </div>
+
+  <div class="sheet-section">
+    <div class="s-label" id="themeLabel">ڕووکار</div>
+    <div class="theme-toggle">
+      <button class="theme-opt" data-theme="light" id="optLight">ڕووناک</button>
+      <button class="theme-opt" data-theme="dark" id="optDark">تاریک</button>
+    </div>
+  </div>
+
+  <button class="sheet-close" id="sheetClose">تەواو</button>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+<script>
+  /* inject inline svg icons into static chrome (after icons.js loads) */
+  (function () {
+    const g = window.gicon;
+    document.getElementById('btnSearch').innerHTML = g('search');
+    document.getElementById('searchIcon').innerHTML = g('search');
+    document.getElementById('searchClear').innerHTML = g('close');
+    document.getElementById('btnFav').insertAdjacentHTML('afterbegin', g('heart-line'));
+    document.getElementById('scrollTop').innerHTML = g('chevron');
+    document.getElementById('fab').innerHTML = g('settings');
+    document.getElementById('installClose').innerHTML = g('close');
+    document.getElementById('sizeLabel').insertAdjacentHTML('afterbegin', g('text-size'));
+    document.getElementById('themeLabel').insertAdjacentHTML('afterbegin', g('settings'));
+    document.getElementById('optLight').insertAdjacentHTML('afterbegin', g('sun'));
+    document.getElementById('optDark').insertAdjacentHTML('afterbegin', g('moon'));
+  })();
+</script>
+</body>
+</html>
